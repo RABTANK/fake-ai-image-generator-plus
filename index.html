@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#080d17">
+  <title>Fake AI Image Generator Plus</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./renderer.js" defer></script>
+  <script src="./main.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">✦</div>
+        <h1>Fake <span>AI</span> Image Generator Plus</h1>
+      </div>
+      <div class="exports">
+        <button type="button" id="export-frame" disabled>当前帧 PNG</button>
+        <button type="button" id="export-final" disabled>结果 PNG</button>
+        <button type="button" id="export-video" class="primary" disabled>导出视频</button>
+      </div>
+    </div>
+  </header>
+  <main class="workspace" id="workspace" data-empty="true">
+    <section class="workbench" aria-labelledby="stage-title">
+      <div class="panel canvas-panel">
+        <div class="panel-header">
+          <div><h2 id="stage-title">精化画布</h2><span class="source-name" id="source-name"></span></div>
+          <span class="status" id="status" role="status">等待图片</span>
+        </div>
+        <div class="mobile-source">
+          <button type="button" id="upload-mobile"><span aria-hidden="true">＋</span> 更换图片</button>
+        </div>
+        <div class="stage" id="stage">
+          <div class="picture" id="picture" hidden>
+            <canvas id="pixel-canvas" aria-label="图像精化过程"></canvas>
+            <canvas id="overlay-canvas" aria-hidden="true"></canvas>
+            <canvas id="scan-fx" aria-hidden="true"></canvas>
+            <div class="block-guide" id="block-guide" aria-hidden="true" hidden><span></span><span></span></div>
+          </div>
+          <output class="block-progress" id="block-progress" hidden>第 1 / 8 组</output>
+          <div class="empty-state" id="empty-state">
+            <div class="core-icon" aria-hidden="true"><span>✦</span></div>
+            <h2>Fake AI Image Generator Plus</h2>
+            <button type="button" id="upload-initial" class="primary"><span aria-hidden="true">＋</span> 上传图片</button>
+            <p>也可将图片拖入页面</p>
+          </div>
+          <div class="stage-message" id="stage-message" hidden></div>
+        </div>
+        <div class="transport">
+          <button type="button" id="play" class="play primary" disabled>开始精化</button>
+          <button type="button" id="replay" class="icon-button" aria-label="从头重播" title="从头重播" disabled>↺</button>
+          <div class="timeline">
+            <label class="sr-only" for="progress">动画进度</label>
+            <input type="range" id="progress" min="0" max="1000" value="0" disabled>
+            <div class="timeline-labels"><span>原图</span><span>精化结果</span></div>
+          </div>
+          <output id="progress-value" for="progress">0%</output>
+        </div>
+      </div>
+      <dl class="metrics panel">
+        <div><dt>实际分辨率</dt><dd id="metric-size">—</dd></div>
+        <div><dt>采样像素</dt><dd id="metric-count">—</dd></div>
+        <div><dt>优化次数</dt><dd id="metric-swaps">—</dd></div>
+        <div><dt>匹配评分</dt><dd id="metric-score">—</dd></div>
+        <div><dt>渲染 FPS</dt><dd id="metric-fps">—</dd></div>
+      </dl>
+    </section>
+    <aside class="panel controls" id="controls" aria-label="参数设置">
+      <section class="control-section">
+        <h2>精化设置</h2>
+        <button type="button" class="upload" id="upload"><span class="upload-icon" aria-hidden="true">＋</span> 更换图片</button>
+        <input type="file" accept="image/*" id="file" hidden>
+        <fieldset>
+          <legend>输出分辨率（最长边）</legend>
+          <div class="segments">
+            <label><input type="radio" name="resolution" value="256"><span>256</span></label>
+            <label><input type="radio" name="resolution" value="512" checked><span>512</span></label>
+            <label><input type="radio" name="resolution" value="1024"><span>1024</span></label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="alpha">移动距离权重</label><output for="alpha" id="alpha-value">0.50</output>
+          <input id="alpha" type="range" min="0" max="1" step="0.01" value="0.5">
+          <div class="range-hints"><span>颜色优先</span><span>近距离优先</span></div>
+        </div>
+        <div class="duration-readout"><span>精化时长</span><strong id="duration-value">14 秒</strong></div>
+        <fieldset class="mode-field">
+          <legend>动画模式</legend>
+          <div class="segments animation-modes">
+            <label><input type="radio" name="animation-mode" value="blocks"><span>区块刷新</span></label>
+            <label><input type="radio" name="animation-mode" value="flow"><span>流光轨迹</span></label>
+            <label><input type="radio" name="animation-mode" value="scan" checked><span>逐行扫描</span></label>
+          </div>
+        </fieldset>
+      </section>
+      <details class="control-section advanced">
+        <summary>高级设置</summary>
+        <div class="field target-field">
+          <span class="select-label">基准图（目标图）</span>
+          <div class="button-row">
+            <button type="button" id="target-upload">更换基准图</button>
+            <button type="button" id="target-reset">恢复内置</button>
+          </div>
+          <p class="target-name" id="target-name">内置 target.png</p>
+        </div>
+        <input type="file" accept="image/*" id="target-file" hidden>
+        <label class="select-label" for="optimization-mode">优化预览</label>
+        <select id="optimization-mode">
+          <option value="live">实时更新</option>
+          <option value="silent">优化完成后预览</option>
+        </select>
+        <div class="button-row">
+          <button type="button" id="pause-engine" disabled>暂停优化</button>
+          <button type="button" id="reset-engine" disabled>重新分析</button>
+        </div>
+        <div class="field">
+          <label for="overlay">原图叠加</label><output for="overlay" id="overlay-value">0%</output>
+          <input id="overlay" type="range" min="0" max="100" value="0" disabled>
+        </div>
+        <div class="field">
+          <label for="swirl">旋涡强度</label><output for="swirl" id="swirl-value">35%</output>
+          <input id="swirl" type="range" min="0" max="100" value="35">
+        </div>
+        <label class="select-label" for="particles">粒子样式</label>
+        <select id="particles">
+          <option value="blocks">无缝像素块</option>
+          <option value="dots">灵动微粒</option>
+        </select>
+        <label class="select-label" for="background">画布背景</label>
+        <select id="background">
+          <option value="#080d17">深空蓝</option>
+          <option value="#2a2d34">中性灰</option>
+          <option value="#e8edf7">冰霜白</option>
+        </select>
+        <p class="select-label">体验示例</p>
+        <div class="presets" aria-label="体验示例">
+          <button type="button" data-preset="landscape" aria-pressed="false"><i class="swatch landscape"></i>山景</button>
+          <button type="button" data-preset="stars" aria-pressed="false"><i class="swatch stars"></i>星空</button>
+          <button type="button" data-preset="gradient" aria-pressed="false"><i class="swatch gradient"></i>渐变</button>
+        </div>
+      </details>
+    </aside>
+  </main>
+  <div class="drop-label" aria-hidden="true">松开以载入源图</div>
+  <div class="notice" id="notice" role="status" hidden></div>
+  <dialog id="video-dialog" aria-labelledby="video-title">
+    <form id="video-form">
+      <div class="panel-header"><h2 id="video-title">导出动画</h2><button type="button" id="close-video" aria-label="关闭">✕</button></div>
+      <div class="dialog-content">
+        <label class="select-label" for="video-format">视频格式</label>
+        <select id="video-format"></select>
+        <button type="submit" class="primary">开始录制</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
