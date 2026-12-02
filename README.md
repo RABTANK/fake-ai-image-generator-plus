@@ -46,3 +46,7 @@ Any static file server works too.
 - The browser needs hardware acceleration (WebGL2).
 - Replace `target.png` to use a different target image.
 - The "AI" in the name is marketing; there is no neural network in the code.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
