@@ -55,6 +55,10 @@ node serve.cjs
 
 需要支持 WebGL2 并开启硬件加速。手机浏览器一般也可以，屏幕小的话建议先用 256 或 512。
 
+## 部署
+
+站点通过 GitHub Pages 的 `gh-pages` 分支发布：把 `index.html`、`style.css`、`main.js`、`renderer.js`、`worker.js`、`target.png` 和 `.nojekyll` 推到 `gh-pages` 分支，Pages 会自动构建。
+
 ## 开源协议
 
 MIT，见 [LICENSE](LICENSE)。随便用、随便改、随便二创，保留版权声明即可。
