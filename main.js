@@ -49,6 +49,7 @@ const notice = byId("notice");
 
 let renderer, worker, noticeTimer, alphaTimer, frame;
 let source;
+let targetOverride = null;
 let width = 0;
 let height = 0;
 let progress = 0;
@@ -430,6 +431,7 @@ function startJob(at = 0) {
     maxSide: Number(resolutions.find(input => input.checked).value),
     weight: Number(inputs.alpha.value),
     preview: inputs["optimization-mode"].value,
+    targetFile: targetOverride,
   });
 }
 
@@ -688,6 +690,26 @@ byId("upload-initial").onclick = () => fileInput.click();
 fileInput.onchange = () => {
   if (fileInput.files[0]) loadSource(fileInput.files[0]);
   fileInput.value = "";
+};
+const targetInput = byId("target-file");
+byId("target-upload").onclick = () => targetInput.click();
+targetInput.onchange = () => {
+  const [file] = targetInput.files;
+  targetInput.value = "";
+  if (!file) return;
+  if (file.type && !file.type.startsWith("image/")) {
+    showNotice("请选择图像文件作为基准图。");
+    return;
+  }
+  targetOverride = file;
+  byId("target-name").textContent = file.name;
+  if (source && !recording) startJob(ready ? progress : desiredProgress);
+};
+byId("target-reset").onclick = () => {
+  if (!targetOverride) return;
+  targetOverride = null;
+  byId("target-name").textContent = "内置 target.png";
+  if (source && !recording) startJob(ready ? progress : desiredProgress);
 };
 for (const button of presets) button.onclick = () => loadSource(null, button.dataset.preset);
 for (const input of resolutions) input.onchange = () => startJob(ready ? progress : desiredProgress);

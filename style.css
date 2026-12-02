@@ -180,6 +180,9 @@ output, .metrics dd { font-family: ui-monospace, Consolas, monospace; font-varia
 .field { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; align-items: center; margin-top: 11px; }
 .field label, legend, .select-label { color: var(--muted); font-size: .88rem; }
 .field input, .field .range-hints { grid-column: 1 / -1; }
+.field .button-row, .field .target-name { grid-column: 1 / -1; }
+.target-name { font-size: .78rem; color: var(--accent); overflow-wrap: anywhere; }
+.target-field { padding-bottom: 2px; }
 input[type="range"] {
   display: block;
   appearance: none;

@@ -112,13 +112,20 @@ function edgeColor(bitmap) {
   return channels.map((values, i) => values.sort((a, b) => a - b)[values.length >> 1] ?? background[i]);
 }
 
-async function decodeTarget() {
+async function decodeTarget(targetFile) {
+  if (targetFile) {
+    try {
+      return await createImageBitmap(targetFile);
+    } catch {
+      throw new Error("无法解码基准图，请使用 PNG、JPEG 或 WebP。");
+    }
+  }
   const response = await fetch("./target.png");
-  if (!response.ok) throw new Error("无法加载精化资源，请刷新后重试。");
+  if (!response.ok) throw new Error("无法加载内置基准图，请刷新后重试。");
   return createImageBitmap(await response.blob());
 }
 
-async function initialize({ file, preset, maxSide, weight, preview }) {
+async function initialize({ file, preset, maxSide, weight, preview, targetFile }) {
   alpha = weight;
   mode = preview;
   paused = false;
@@ -128,7 +135,7 @@ async function initialize({ file, preset, maxSide, weight, preview }) {
   const decodeSource = file ? createImageBitmap(file).catch(() => {
     throw new Error("无法解码源图片，请尝试 PNG、JPEG 或 WebP。");
   }) : Promise.resolve(null);
-  const [source, target] = await Promise.all([decodeSource, decodeTarget()]);
+  const [source, target] = await Promise.all([decodeSource, decodeTarget(targetFile)]);
   const [originalWidth, originalHeight] = source ? [source.width, source.height] : presetSizes[preset];
   const scale = maxSide / Math.max(originalWidth, originalHeight);
   width = Math.max(1, Math.round(originalWidth * scale));

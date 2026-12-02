@@ -94,6 +94,15 @@
       </section>
       <details class="control-section advanced">
         <summary>高级设置</summary>
+        <div class="field target-field">
+          <span class="select-label">基准图（目标图）</span>
+          <div class="button-row">
+            <button type="button" id="target-upload">更换基准图</button>
+            <button type="button" id="target-reset">恢复内置</button>
+          </div>
+          <p class="target-name" id="target-name">内置 target.png</p>
+        </div>
+        <input type="file" accept="image/*" id="target-file" hidden>
         <div class="field">
           <label for="alpha">移动距离权重</label><output for="alpha" id="alpha-value">0.00</output>
           <input id="alpha" type="range" min="0" max="1" step="0.01" value="0">
