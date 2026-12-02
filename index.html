@@ -82,6 +82,11 @@
             <label><input type="radio" name="resolution" value="1024"><span>1024</span></label>
           </div>
         </fieldset>
+        <div class="field">
+          <label for="alpha">移动距离权重</label><output for="alpha" id="alpha-value">0.50</output>
+          <input id="alpha" type="range" min="0" max="1" step="0.01" value="0.5">
+          <div class="range-hints"><span>颜色优先</span><span>近距离优先</span></div>
+        </div>
         <div class="duration-readout"><span>精化时长</span><strong id="duration-value">14 秒</strong></div>
         <fieldset class="mode-field">
           <legend>动画模式</legend>
@@ -103,11 +108,6 @@
           <p class="target-name" id="target-name">内置 target.png</p>
         </div>
         <input type="file" accept="image/*" id="target-file" hidden>
-        <div class="field">
-          <label for="alpha">移动距离权重</label><output for="alpha" id="alpha-value">0.00</output>
-          <input id="alpha" type="range" min="0" max="1" step="0.01" value="0">
-          <div class="range-hints"><span>颜色优先</span><span>近距离优先</span></div>
-        </div>
         <label class="select-label" for="optimization-mode">优化预览</label>
         <select id="optimization-mode">
           <option value="live">实时更新</option>
